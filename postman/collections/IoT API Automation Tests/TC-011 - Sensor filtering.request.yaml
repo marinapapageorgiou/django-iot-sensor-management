@@ -1,0 +1,37 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/api/measurements/?sensor=1"
+method: GET
+headers:
+  Authorization: Token {{api_token}}
+queryParams:
+  sensor: "1"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"All measurements belong to sensor 1\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(data).to.be.an(\"array\").that.is.not.empty;\r
+
+      \r
+
+      \    data.forEach(function (measurement) {\r
+
+      \        pm.expect(measurement.sensor).to.equal(1);\r
+
+      \    });\r
+
+      });"
+    language: text/javascript
+order: 3000

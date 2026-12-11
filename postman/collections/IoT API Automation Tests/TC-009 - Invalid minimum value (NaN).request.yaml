@@ -1,0 +1,25 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/api/measurements/?min_value=NaN"
+method: GET
+headers:
+  Authorization: Token {{api_token}}
+queryParams:
+  min_value: NaN
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Invalid minimum value returns 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Correct error message\", function () {\r
+
+      \    pm.expect(pm.response.json()).to.include(\"Invalid minimum value\");\r
+
+      });"
+    language: text/javascript
+order: 1000

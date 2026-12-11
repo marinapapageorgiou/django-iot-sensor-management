@@ -15,6 +15,7 @@ from .serializers import (
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db.models import Avg, Min, Max
+import math
 
 
 def home(request):
@@ -100,7 +101,13 @@ class SensorMeasurementViewSet(viewsets.ModelViewSet):
 
         if min_value is not None:
             try:
-                queryset = queryset.filter(value__gte=float(min_value))
+                min_value = float(min_value)
+
+                if not math.isfinite(min_value):
+                    raise ValueError
+
+                queryset = queryset.filter(value__gte=min_value)
+
             except ValueError:
                 raise ValidationError("Invalid minimum value")
 

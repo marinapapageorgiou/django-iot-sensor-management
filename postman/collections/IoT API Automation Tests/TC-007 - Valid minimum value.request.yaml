@@ -1,0 +1,37 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/api/measurements/?min_value=25"
+method: GET
+headers:
+  Authorization: Token {{api_token}}
+queryParams:
+  min_value: "25"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Measurements are at least 25\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(data).to.be.an(\"array\").that.is.not.empty;\r
+
+      \r
+
+      \    data.forEach(function (measurement) {\r
+
+      \        pm.expect(measurement.value).to.be.at.least(25);\r
+
+      \    });\r
+
+      });"
+    language: text/javascript
+order: 2000

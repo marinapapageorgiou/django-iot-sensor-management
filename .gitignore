@@ -29,3 +29,8 @@ Thumbs.db
 
 # Personal learning notes
 notes.txt
+
+# Postman local files
+.postman/
+postman/environments/
+postman/globals/
