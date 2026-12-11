@@ -5,12 +5,21 @@ from .models import Device, Sensor, SensorMeasurement, SensorAlert
 #admin.site.register(Device)
 #admin.site.register(Sensor)
 
-# NEW
+
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
     list_display = ("name", "location", "is_active")
     search_fields = ("name", "location")
     list_filter = ("is_active",)
+
+    actions = ["deactivate_devices"]
+
+    @admin.action(
+        description="Deactivate selected devices",
+        permissions=["change"]
+    )
+    def deactivate_devices(self, request, queryset):
+        queryset.update(is_active=False)
 
 
 @admin.register(Sensor)

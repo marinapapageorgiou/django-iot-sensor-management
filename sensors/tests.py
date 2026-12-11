@@ -60,3 +60,20 @@ class SensorAPITest(APITestCase):
         response = self.client.get("/api/devices/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_invalid_device_name(self):
+        response = self.client.post(
+            "/api/devices/",
+            {
+                "name": "AB",
+                "location": "Athens"
+            },
+            format="json"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+        self.assertIn("name", response.data)

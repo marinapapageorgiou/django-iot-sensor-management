@@ -12,6 +12,10 @@ from .serializers import (
     SensorAlertSerializer
 )
 
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django.db.models import Avg, Min, Max
+
 
 def home(request):
     return HttpResponse("Welcome to my IoT project!")
@@ -21,10 +25,62 @@ class DeviceViewSet(viewsets.ModelViewSet):
     queryset = Device.objects.all()
     serializer_class = DeviceSerializer
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        location = self.request.query_params.get("location")
+
+        if location:
+            queryset = queryset.filter(location__iexact=location)
+
+        return queryset
+
+    @action(detail=False, methods=["get"])
+    def active(self, request):
+        devices = self.get_queryset().filter(is_active=True)
+        serializer = self.get_serializer(devices, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["get"])
+    def sensors(self, request, pk=None):
+        device = self.get_object()
+        sensors = device.sensors.all()
+        serializer = SensorSerializer(sensors, many=True)
+        return Response(serializer.data)
 
 class SensorViewSet(viewsets.ModelViewSet):
     queryset = Sensor.objects.all()
     serializer_class = SensorSerializer
+
+    @action(detail=False, methods=["get"])
+    def count(self, request):
+        total = self.get_queryset().count()
+        return Response({"total": total})
+
+    @action(detail=True, methods=["get"])
+    def measurements(self, request, pk=None):
+        sensor = self.get_object()
+        measurements = SensorMeasurement.objects.filter(
+            sensor=sensor
+        ).order_by("-created_at")
+
+        serializer = SensorMeasurementSerializer(
+            measurements, many=True
+        )
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["get"])
+    def statistics(self, request, pk=None):
+        sensor = self.get_object()
+
+        stats = SensorMeasurement.objects.filter(
+            sensor=sensor
+        ).aggregate(
+            average=Avg("value"),
+            minimum=Min("value"),
+            maximum=Max("value")
+        )
+
+        return Response(stats)
 
 
 class SensorMeasurementViewSet(viewsets.ModelViewSet):
@@ -34,6 +90,7 @@ class SensorMeasurementViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
         sensor_id = self.request.query_params.get("sensor")
+        min_value = self.request.query_params.get("min_value")
 
         if sensor_id is not None:
             try:
@@ -41,7 +98,14 @@ class SensorMeasurementViewSet(viewsets.ModelViewSet):
             except ValueError:
                 raise ValidationError("Invalid sensor ID")
 
+        if min_value is not None:
+            try:
+                queryset = queryset.filter(value__gte=float(min_value))
+            except ValueError:
+                raise ValidationError("Invalid minimum value")
+
         return queryset
+
 
     def perform_create(self, serializer):
         with transaction.atomic():

@@ -7,6 +7,7 @@ class Device(models.Model):
     location = models.CharField(max_length=100)
     is_active = models.BooleanField(default=True)
     description = models.CharField(max_length=200, blank=True, default="")
+    serial_number = models.CharField(max_length=50, blank=True, default="")
 
     def __str__(self):
         return self.name
@@ -30,8 +31,7 @@ class Sensor(models.Model):
         return self.name
 
 
-
-
+# table3 at DB
 class SensorMeasurement(models.Model):
     sensor = models.ForeignKey(
         Sensor,
@@ -45,8 +45,7 @@ class SensorMeasurement(models.Model):
         return f"{self.sensor.name}: {self.value}"
 
 
-
-
+# table4 at DB
 class SensorAlert(models.Model):
     measurement = models.OneToOneField(
         SensorMeasurement,

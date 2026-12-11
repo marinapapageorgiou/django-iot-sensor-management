@@ -7,6 +7,13 @@ class DeviceSerializer(serializers.ModelSerializer):
         model = Device
         fields = "__all__"
 
+    def validate_name(self, value):
+        if len(value) < 3:
+            raise serializers.ValidationError(
+                "Device name must contain at least 3 characters."
+            )
+        return value
+
 
 class SensorSerializer(serializers.ModelSerializer):
     class Meta:
